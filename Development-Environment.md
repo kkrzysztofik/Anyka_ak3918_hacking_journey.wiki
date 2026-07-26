@@ -44,60 +44,64 @@ sudo apt-get install -y \
 
 ## Building the Toolchain
 
-### Step 1: Navigate to the build directory
+The toolchain build system supports multiple architectures:
+- **ARMv5TE** (default): For Anyka AK3918 and embedded devices
+- **aarch64**: For modern ARM64 systems
+
+### Quick Start: Single Command Build
 
 ```bash
-cd /home/kmk/anyka-dev/toolchain/build-new
+cd /home/kmk/anyka-dev/toolchain/toolchain-builder
+./build.sh
 ```
 
-### Step 2: Build the GCC toolchain
+This builds everything: GCC, LLVM/Clang, compiler-rt, Rust, and GDB.
+
+### Build Options
 
 ```bash
-./build_toolchain.sh
+./build.sh --help
+
+Options:
+    --arch ARCH       Target architecture: armv5te (default) or aarch64
+    --no-rust        Skip Rust bootstrap (faster for iteration)
+    --no-gdb         Skip GDB rebuild
+    --resume         Resume from last checkpoint (default)
+    --clean          Clear all checkpoints and rebuild from scratch
+    --dry-run        Show what would be built without executing
 ```
 
-This will:
-
-- Download and build crosstool-NG 1.28.0
-- Configure for ARMv5TEJ with uClibc-ng
-- Build GCC 15.2, Binutils 2.45, and GDB 16.3
-- Install to `../arm-anykav200-crosstool-ng/usr/`
-
-### Step 3: Build LLVM/Clang (Required for Rust)
+### Examples
 
 ```bash
-./build_llvm.sh
+# Full build (armv5te default)
+./build.sh
+
+# Build for ARM64
+./build.sh --arch aarch64
+
+# Build without Rust (faster)
+./build.sh --no-rust
+
+# Resume interrupted build
+./build.sh --resume
+
+# Force clean rebuild
+./build.sh --clean
 ```
 
-This builds LLVM 18.1.8 with Clang and LLD for cross-compilation support.
+After building, the toolchains will be available at:
 
-### Step 4: Bootstrap Rust from Source
+- ARMv5TE:
+  - `../arm-anykav200-crosstool-ng/bin/rustc`
+  - `../arm-anykav200-crosstool-ng/bin/cargo`
+  - `../arm-anykav200-crosstool-ng/bin/clang`
+- aarch64:
+  - `../aarch64-unknown-linux-gnu-toolchain/bin/rustc`
+  - `../aarch64-unknown-linux-gnu-toolchain/bin/cargo`
+  - `../aarch64-unknown-linux-gnu-toolchain/bin/clang`
 
-```bash
-./bootstrap_rust.sh
-```
-
-This will:
-
-- Clone Rust source code
-- Add `armv5te-unknown-linux-uclibceabi` target specification
-- Configure Rust to use the custom LLVM
-- Build Rust compiler and std library for the target
-- Install to `../arm-anykav200-crosstool-ng/`
-
-### Step 5: Verify the installation
-
-```bash
-./verify_rust.sh
-```
-
-After building, the toolchain will be available at:
-
-- `../arm-anykav200-crosstool-ng/bin/rustc`
-- `../arm-anykav200-crosstool-ng/bin/cargo`
-- `../arm-anykav200-crosstool-ng/bin/clang`
-
-For detailed toolchain build instructions, see the [Toolchain Build README](toolchain/build-new/README.md).
+For detailed toolchain build instructions, see the [Toolchain Build README](toolchain/toolchain-builder/README.md).
 
 ## Rust Development Setup
 
